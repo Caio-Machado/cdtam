@@ -64,6 +64,8 @@ func BitBlt(hdc HDC, x, y, cx, cy int32, hdcSrc HDC, x1, y1 int32, rop DWORD) er
 		uintptr(hdc),
 		uintptr(x),
 		uintptr(y),
+		uintptr(cx),
+		uintptr(cy),
 		uintptr(hdcSrc),
 		uintptr(x1),
 		uintptr(y1),
