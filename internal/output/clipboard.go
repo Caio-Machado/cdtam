@@ -3,7 +3,7 @@ package output
 import (
 	"github.com/caio-machado/cdtam/internal/capture"
 	"github.com/caio-machado/cdtam/internal/imaging"
-	"github.com/caio-machado/cdtam/internal/platform"
+	"github.com/caio-machado/cdtam/internal/platform/clipboard"
 )
 
 type ClipboardOutput struct{}
@@ -15,7 +15,7 @@ func (c ClipboardOutput) Write(s capture.Screenshot) error {
 		return err
 	}
 
-	if err := platform.WriteClipboard(b.Dx(), b.Dy(), bgra); err != nil {
+	if err := clipboard.WriteToClipboard(b.Dx(), b.Dy(), bgra); err != nil {
 		return err
 	}
 
