@@ -130,3 +130,11 @@ func SetClipboardData(uFormat uint32, hMem HANDLE) (HANDLE, error) {
 	}
 	return HANDLE(r), nil
 }
+
+func SetProcessDpiAwarenessContext(value uintptr) error {
+	r, _, err := funcSetProcessDpiAwarenessContext.Call(value)
+	if r == 0 {
+		return fmt.Errorf("SetProcessDpiAwarenessContext: %w", err)
+	}
+	return nil
+}

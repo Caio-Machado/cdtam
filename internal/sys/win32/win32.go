@@ -16,6 +16,12 @@ const (
 	CF_DIB             = 8
 )
 
+// DPI_AWARENESS_CONTEXT values are pseudo-handles (negative, cast to uintptr).
+// https://learn.microsoft.com/en-us/windows/win32/hidpi/dpi-awareness-context
+const (
+	DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = ^uintptr(3) // (DPI_AWARENESS_CONTEXT)-4
+)
+
 const (
 	BiPlanes      = 1
 	BiBitCount    = 32
