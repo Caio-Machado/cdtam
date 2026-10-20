@@ -15,6 +15,15 @@ var (
 	funcReleaseDC           = libUser32.NewProc("ReleaseDC")
 	funcGetMonitorInfoW     = libUser32.NewProc("GetMonitorInfoW")
 	funcEnumDisplayMonitors = libUser32.NewProc("EnumDisplayMonitors")
+
+	funcCreateWindowExW  = libUser32.NewProc("CreateWindowExW")
+	funcDestroyWindow    = libUser32.NewProc("DestroyWindow")
+	funcOpenClipboard    = libUser32.NewProc("OpenClipboard")
+	funcCloseClipboard   = libUser32.NewProc("CloseClipboard")
+	funcSetClipboardData = libUser32.NewProc("SetClipboardData")
+	funcEmptyClipboard   = libUser32.NewProc("EmptyClipboard")
+
+	funcSetProcessDpiAwarenessContext = libUser32.NewProc("SetProcessDpiAwarenessContext")
 )
 
 func GetSystemMetrics(nIndex int32) int32 {
@@ -59,4 +68,65 @@ func EnumDisplayMonitors(hdc HDC, lprcClip uintptr, lpfnEnum uintptr, dwData uin
 		return fmt.Errorf("EnumDisplayMonitors: %w", err)
 	}
 	return nil
+}
+
+func CreateWindowExW(dwExStyle uint32, lpClassName, lpWindowName *uint16, dwStyle uint32, X, Y, nWidth, nHeight int32, hWndParent HWND, hMenu HMENU, hInstance HINSTANCE, lpParam unsafe.Pointer) (HWND, error) {
+	wndHandle, _, err := funcCreateWindowExW.Call(
+		uintptr(dwExStyle),
+		uintptr(unsafe.Pointer(lpClassName)),
+		uintptr(unsafe.Pointer(lpWindowName)),
+		uintptr(dwStyle),
+		uintptr(X),
+		uintptr(Y),
+		uintptr(nWidth),
+		uintptr(nHeight),
+		uintptr(hWndParent),
+		uintptr(hMenu),
+		uintptr(hInstance),
+		uintptr(lpParam),
+	)
+	if wndHandle == 0 {
+		return 0, err
+	}
+	return HWND(wndHandle), nil
+}
+
+func DestroyWindow(hWnd HWND) error {
+	r, _, err := funcDestroyWindow.Call(uintptr(hWnd))
+	if r == 0 {
+		return err
+	}
+	return nil
+}
+
+func OpenClipboard(hWndNewOwner HWND) error {
+	r, _, err := funcOpenClipboard.Call(uintptr(hWndNewOwner))
+	if r == 0 {
+		return err
+	}
+	return nil
+}
+
+func CloseClipboard() error {
+	r, _, err := funcCloseClipboard.Call()
+	if r == 0 {
+		return err
+	}
+	return nil
+}
+
+func EmptyClipboard() error {
+	r, _, err := funcEmptyClipboard.Call()
+	if r == 0 {
+		return err
+	}
+	return nil
+}
+
+func SetClipboardData(uFormat uint32, hMem HANDLE) (HANDLE, error) {
+	r, _, err := funcSetClipboardData.Call(uintptr(uFormat), uintptr(hMem))
+	if r == 0 {
+		return 0, err
+	}
+	return HANDLE(r), nil
 }
