@@ -11,6 +11,9 @@ const (
 	SM_CXVIRTUALSCREEN = 78
 	SM_CYVIRTUALSCREEN = 79
 	ROP                = 0x00CC0020
+	HWND_MESSAGE       = ^uintptr(2)
+	GMEM_MOVEABLE      = 0x0002
+	CF_DIB             = 8
 )
 
 const (
@@ -19,12 +22,19 @@ const (
 	BiCompression = 0
 )
 
-type HWND uintptr
-type HDC uintptr
-type HGDIOBJ uintptr
-type HBITMAP uintptr
-type DWORD uint32
-type HMONITOR uintptr
+type (
+	HANDLE    uintptr
+	HWND      HANDLE
+	HDC       HANDLE
+	HGDIOBJ   HANDLE
+	HBITMAP   HANDLE
+	HMONITOR  HANDLE
+	HMODULE   HANDLE
+	HMENU     HANDLE
+	HINSTANCE HANDLE
+	HGLOBAL   HANDLE
+	DWORD     uint32
+)
 
 type Rect struct {
 	Left   int32
@@ -41,7 +51,7 @@ type MonitorInfoEx struct {
 	SzDevice  [32]uint16
 }
 
-type bitmapInfoHeader struct {
+type BitmapInfoHeader struct {
 	BiSize          uint32
 	BiWidth         int32
 	BiHeight        int32
@@ -55,9 +65,9 @@ type bitmapInfoHeader struct {
 	BiClrImportant  uint32
 }
 
-func NewBitmapInfoHeader(biWidth, biHeight int) bitmapInfoHeader {
-	return bitmapInfoHeader{
-		BiSize:        uint32(unsafe.Sizeof(bitmapInfoHeader{})),
+func NewBitmapInfoHeader(biWidth, biHeight int) BitmapInfoHeader {
+	return BitmapInfoHeader{
+		BiSize:        uint32(unsafe.Sizeof(BitmapInfoHeader{})),
 		BiWidth:       int32(biWidth),
 		BiHeight:      -int32(biHeight),
 		BiPlanes:      BiPlanes,
