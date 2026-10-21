@@ -1,4 +1,4 @@
-package platform
+package capture
 
 import (
 	"errors"
@@ -91,7 +91,7 @@ func resolveMonitor(arg string) (screen.Monitor, error) {
 }
 
 func captureBounds(bounds image.Rectangle) (image.Image, error) {
-	width, height := bounds.Dx(), bounds.Dy()
+	width, height := bounds.Max.X, bounds.Max.Y
 	if width <= 0 || height <= 0 {
 		return nil, fmt.Errorf("invalid bounds %v", bounds)
 	}
@@ -118,7 +118,6 @@ func captureBounds(bounds image.Rectangle) (image.Image, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer win32.SelectObject(memDC, old)
 
 	if err := win32.BitBlt(
 		memDC,
