@@ -1,9 +1,9 @@
 package win32
 
 import (
-	"fmt"
 	"unsafe"
 
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"golang.org/x/sys/windows"
 )
 
@@ -22,7 +22,7 @@ var (
 func CreateCompatibleDC(hdc HDC) (HDC, error) {
 	r, _, err := funcCreateCompatibleDC.Call(uintptr(hdc))
 	if r == 0 {
-		return 0, fmt.Errorf("CreateCompatibleDC: %w", err)
+		return 0, apperr.Wrap(apperr.Platform, "CreateCompatibleDC", err)
 	}
 	return HDC(r), nil
 }
@@ -30,7 +30,7 @@ func CreateCompatibleDC(hdc HDC) (HDC, error) {
 func DeleteDC(hdc HDC) error {
 	r, _, err := funcDeleteDC.Call(uintptr(hdc))
 	if r == 0 {
-		return fmt.Errorf("DeleteDC: %w", err)
+		return apperr.Wrap(apperr.Platform, "DeleteDC", err)
 	}
 	return nil
 }
@@ -38,7 +38,7 @@ func DeleteDC(hdc HDC) error {
 func CreateCompatibleBitmap(hdc HDC, cx, cy int32) (HBITMAP, error) {
 	r, _, err := funcCreateCompatibleBitmap.Call(uintptr(hdc), uintptr(cx), uintptr(cy))
 	if r == 0 {
-		return 0, fmt.Errorf("CreateCompatibleBitmap: %w", err)
+		return 0, apperr.Wrap(apperr.Platform, "CreateCompatibleBitmap", err)
 	}
 	return HBITMAP(r), nil
 }
@@ -46,7 +46,7 @@ func CreateCompatibleBitmap(hdc HDC, cx, cy int32) (HBITMAP, error) {
 func SelectObject(hdc HDC, h HGDIOBJ) (HGDIOBJ, error) {
 	r, _, err := funcSelectObject.Call(uintptr(hdc), uintptr(h))
 	if r == 0 {
-		return 0, fmt.Errorf("SelectObject: %w", err)
+		return 0, apperr.Wrap(apperr.Platform, "SelectObject", err)
 	}
 	return HGDIOBJ(r), nil
 }
@@ -54,7 +54,7 @@ func SelectObject(hdc HDC, h HGDIOBJ) (HGDIOBJ, error) {
 func DeleteObject(ho HGDIOBJ) error {
 	r, _, err := funcDeleteObject.Call(uintptr(ho))
 	if r == 0 {
-		return fmt.Errorf("DeleteObject: %w", err)
+		return apperr.Wrap(apperr.Platform, "DeleteObject", err)
 	}
 	return nil
 }
@@ -72,7 +72,7 @@ func BitBlt(hdc HDC, x, y, cx, cy int32, hdcSrc HDC, x1, y1 int32, rop DWORD) er
 		uintptr(rop),
 	)
 	if r == 0 {
-		return fmt.Errorf("BitBlt: %w", err)
+		return apperr.Wrap(apperr.Platform, "BitBlt", err)
 	}
 	return nil
 }
@@ -88,7 +88,7 @@ func GetDIBits(hdc HDC, hbm HBITMAP, start uint32, cLines uint32, lpvBits unsafe
 		uintptr(usage),
 	)
 	if r == 0 {
-		return 0, fmt.Errorf("GetDIBits: %w", err)
+		return 0, apperr.Wrap(apperr.Platform, "GetDIBits", err)
 	}
 
 	return int32(r), nil

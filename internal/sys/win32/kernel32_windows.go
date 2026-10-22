@@ -3,6 +3,7 @@ package win32
 import (
 	"unsafe"
 
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"golang.org/x/sys/windows"
 )
 
@@ -19,7 +20,7 @@ var (
 func GetModuleHandleW(lpModuleName *uint16) (HINSTANCE, error) {
 	r, _, err := funcGetModuleHandleW.Call(uintptr(unsafe.Pointer(lpModuleName)))
 	if r == 0 {
-		return 0, err
+		return 0, apperr.Wrap(apperr.Platform, "GetModuleHandleW", err)
 	}
 	return HINSTANCE(r), nil
 }
