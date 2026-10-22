@@ -1,8 +1,7 @@
 package dpi
 
 import (
-	"fmt"
-
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"github.com/caio-machado/cdtam/internal/sys/win32"
 )
 
@@ -11,7 +10,7 @@ import (
 // Requires Windows 10 version 1703 or later.
 func Enable() error {
 	if err := win32.SetProcessDpiAwarenessContext(win32.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); err != nil {
-		return fmt.Errorf("enable per-monitor v2 dpi awareness: %w", err)
+		return apperr.Wrap(apperr.Platform, "set process dpi awareness context", err)
 	}
 	return nil
 }

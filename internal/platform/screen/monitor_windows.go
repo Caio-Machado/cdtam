@@ -1,11 +1,11 @@
 package screen
 
 import (
-	"fmt"
 	"image"
 	"runtime"
 	"unsafe"
 
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"github.com/caio-machado/cdtam/internal/sys/win32"
 	"golang.org/x/sys/windows"
 )
@@ -63,7 +63,7 @@ func ListMonitors() ([]Monitor, error) {
 	err := win32.EnumDisplayMonitors(0, 0, enumMonitorsCB, uintptr(unsafe.Pointer(st)))
 	runtime.KeepAlive(st)
 	if err != nil {
-		return []Monitor{}, fmt.Errorf("ListMonitors: %w", err)
+		return []Monitor{}, apperr.Wrap(apperr.Platform, "list monitors", err)
 	}
 
 	return st.monitors, nil
