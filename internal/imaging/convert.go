@@ -1,14 +1,14 @@
 package imaging
 
 import (
-	"errors"
-	"fmt"
 	"image"
+
+	"github.com/caio-machado/cdtam/internal/apperr"
 )
 
 func BGRAToNRGBA(width, height int, pixels []byte) (image.Image, error) {
 	if width == 0 || height == 0 {
-		return nil, fmt.Errorf("invalid dimensions")
+		return nil, apperr.New(apperr.IO, "bgra to nrgba", "invalid dimensions")
 	}
 
 	img := image.NewNRGBA(image.Rect(0, 0, width, height))
@@ -30,7 +30,7 @@ func BGRAToNRGBA(width, height int, pixels []byte) (image.Image, error) {
 func NRGBAToBGRA(img image.Image) ([]byte, error) {
 	nrgba, ok := img.(*image.NRGBA)
 	if !ok {
-		return nil, errors.New("image is not NRGBA")
+		return nil, apperr.New(apperr.IO, "bgra to nrgba", "image is not nrgba")
 	}
 	imgSize := len(nrgba.Pix)
 	slice := make([]byte, imgSize)
