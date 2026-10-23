@@ -1,6 +1,7 @@
 package output
 
 import (
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"github.com/caio-machado/cdtam/internal/capture"
 )
 
@@ -15,7 +16,7 @@ func (o OutputOpts) Resolve() ([]capture.Output, error) {
 	if o.OutDir != "" {
 		fileOutput, err := NewFileOutput(o.OutDir)
 		if err != nil {
-			return nil, err
+			return nil, apperr.Wrap(apperr.IO, "resolve output", err)
 		}
 		out = append(out, fileOutput)
 	}
