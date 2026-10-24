@@ -1,8 +1,7 @@
 package cli
 
 import (
-	"fmt"
-
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"github.com/caio-machado/cdtam/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -16,15 +15,15 @@ func NewCaptureCmd() *cobra.Command {
 		Args:  cobra.NoArgs,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 			if cmd.Flags().Changed("output") && opts.OutDir == "" {
-				return fmt.Errorf("--output requires a non-empty value")
+				return apperr.New(apperr.Usage, "capture command", "--output requires a non-empty value")
 			}
 			if opts.OutDir == "" && !opts.Clipboard {
-				return fmt.Errorf("at least one of the flags --output or --clipboard must be used")
+				return apperr.New(apperr.Usage, "capture command", "at least one of the flags --output or --clipboard must be used")
 			}
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return fmt.Errorf("capture requires a subcommand (available: screen)")
+			return apperr.New(apperr.Usage, "capture command", "capture requires a subcommand")
 		},
 	}
 
