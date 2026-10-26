@@ -17,7 +17,7 @@ func (c ClipboardOutput) Write(s capture.Screenshot) error {
 	}
 
 	if err := clipboard.WriteToClipboard(b.Dx(), b.Dy(), bgra); err != nil {
-		return err
+		return apperr.Wrap(apperr.IO, "clipoard write", err)
 	}
 
 	return nil
