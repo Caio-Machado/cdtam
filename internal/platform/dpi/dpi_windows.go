@@ -10,7 +10,7 @@ import (
 // Requires Windows 10 version 1703 or later.
 func Enable() error {
 	if err := win32.SetProcessDpiAwarenessContext(win32.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); err != nil {
-		return apperr.Wrap(apperr.Platform, "set process dpi awareness context", err)
+		return apperr.Wrap(apperr.Platform, "dpi.Enable", err)
 	}
 	return nil
 }

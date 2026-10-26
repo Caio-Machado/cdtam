@@ -7,7 +7,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-var libUser32 = windows.NewLazyDLL("user32.dll")
+var libUser32 = windows.NewLazySystemDLL("user32.dll")
 
 var (
 	funcGetSystemMetrics    = libUser32.NewProc("GetSystemMetrics")
@@ -34,7 +34,7 @@ func GetSystemMetrics(nIndex int32) int32 {
 func GetDC(hWnd HWND) (HDC, error) {
 	r, _, err := funcGetDC.Call(uintptr(hWnd))
 	if r == 0 {
-		return 0, apperr.Wrap(apperr.Platform, "GetDC", err)
+		return 0, apperr.Wrap(apperr.Platform, "win32.GetDC", err)
 	}
 	return HDC(r), nil
 }
@@ -42,7 +42,7 @@ func GetDC(hWnd HWND) (HDC, error) {
 func ReleaseDC(hWnd HWND, hDc HDC) error {
 	r, _, err := funcReleaseDC.Call(uintptr(hWnd), uintptr(hDc))
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "ReleaseDC", err)
+		return apperr.Wrap(apperr.Platform, "win32.ReleaseDC", err)
 	}
 
 	return nil
@@ -51,7 +51,7 @@ func ReleaseDC(hWnd HWND, hDc HDC) error {
 func GetMonitorInfoW(hMonitor HMONITOR, lpmi *MonitorInfoEx) error {
 	r, _, err := funcGetMonitorInfoW.Call(uintptr(hMonitor), uintptr(unsafe.Pointer(lpmi)))
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "GetMonitorInfo", err)
+		return apperr.Wrap(apperr.Platform, "win32.GetMonitorInfoW", err)
 	}
 	return nil
 }
@@ -65,7 +65,7 @@ func EnumDisplayMonitors(hdc HDC, lprcClip uintptr, lpfnEnum uintptr, dwData uin
 		dwData,
 	)
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "EnumDisplayMonitors", err)
+		return apperr.Wrap(apperr.Platform, "win32.EnumDisplayMonitors", err)
 	}
 	return nil
 }
@@ -86,7 +86,7 @@ func CreateWindowExW(dwExStyle uint32, lpClassName, lpWindowName *uint16, dwStyl
 		uintptr(lpParam),
 	)
 	if wndHandle == 0 {
-		return 0, apperr.Wrap(apperr.Platform, "CreateWindowExW", err)
+		return 0, apperr.Wrap(apperr.Platform, "win32.CreateWindowExW", err)
 	}
 	return HWND(wndHandle), nil
 }
@@ -94,7 +94,7 @@ func CreateWindowExW(dwExStyle uint32, lpClassName, lpWindowName *uint16, dwStyl
 func DestroyWindow(hWnd HWND) error {
 	r, _, err := funcDestroyWindow.Call(uintptr(hWnd))
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "DestroyWindow", err)
+		return apperr.Wrap(apperr.Platform, "win32.DestroyWindow", err)
 	}
 	return nil
 }
@@ -102,7 +102,7 @@ func DestroyWindow(hWnd HWND) error {
 func OpenClipboard(hWndNewOwner HWND) error {
 	r, _, err := funcOpenClipboard.Call(uintptr(hWndNewOwner))
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "OpenClipboard", err)
+		return apperr.Wrap(apperr.Busy, "win32.OpenClipboard", err)
 	}
 	return nil
 }
@@ -110,7 +110,7 @@ func OpenClipboard(hWndNewOwner HWND) error {
 func CloseClipboard() error {
 	r, _, err := funcCloseClipboard.Call()
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "CloseClipboard", err)
+		return apperr.Wrap(apperr.Platform, "win32.CloseClipboard", err)
 	}
 	return nil
 }
@@ -118,7 +118,7 @@ func CloseClipboard() error {
 func EmptyClipboard() error {
 	r, _, err := funcEmptyClipboard.Call()
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "EmptyClipboard", err)
+		return apperr.Wrap(apperr.Platform, "win32.EmptyClipboard", err)
 	}
 	return nil
 }
@@ -126,7 +126,7 @@ func EmptyClipboard() error {
 func SetClipboardData(uFormat uint32, hMem HANDLE) (HANDLE, error) {
 	r, _, err := funcSetClipboardData.Call(uintptr(uFormat), uintptr(hMem))
 	if r == 0 {
-		return 0, apperr.Wrap(apperr.Platform, "SetClipboardData", err)
+		return 0, apperr.Wrap(apperr.Platform, "win32.SetClipboardData", err)
 	}
 	return HANDLE(r), nil
 }
@@ -134,7 +134,7 @@ func SetClipboardData(uFormat uint32, hMem HANDLE) (HANDLE, error) {
 func SetProcessDpiAwarenessContext(value uintptr) error {
 	r, _, err := funcSetProcessDpiAwarenessContext.Call(value)
 	if r == 0 {
-		return apperr.Wrap(apperr.Platform, "SetProcessDpiAwarenessContext", err)
+		return apperr.Wrap(apperr.Platform, "win32.SetProcessDpiAwarenessContext", err)
 	}
 	return nil
 }

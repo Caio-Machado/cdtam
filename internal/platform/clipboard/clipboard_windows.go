@@ -15,29 +15,29 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 
 	hInstance, err := win32.GetModuleHandleW(nil)
 	if err != nil {
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
 	}
 
 	className, err := windows.UTF16PtrFromString("STATIC")
 	if err != nil {
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
 	}
 
 	wndHandle, err := win32.CreateWindowExW(0, className, nil, 0, 0, 0, 0, 0, win32.HWND(win32.HWND_MESSAGE), 0, hInstance, nil)
 	if err != nil {
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
 	}
 	defer win32.DestroyWindow(wndHandle)
 
 	err = win32.OpenClipboard(wndHandle)
 	if err != nil {
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.Wrap(apperr.Busy, "clipboard.WriteToClipboard", err)
 	}
 	defer win32.CloseClipboard()
 
 	err = win32.EmptyClipboard()
 	if err != nil {
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
 	}
 
 	infoHeader := win32.NewBitmapInfoHeader(width, height)
@@ -47,13 +47,13 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 
 	hMem := win32.GlobalAlloc(win32.GMEM_MOVEABLE, uintptr(memSize))
 	if hMem == 0 {
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.New(apperr.Platform, "clipboard.WriteToClipboard", "globalalloc failed")
 	}
 
 	ptr := win32.GlobalLock(hMem)
 	if ptr == nil {
 		win32.GlobalFree(hMem)
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.New(apperr.Platform, "clipboard.WriteToClipboard", "globallock failed")
 	}
 
 	base := unsafe.Pointer(ptr)
@@ -65,7 +65,7 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	_, err = win32.SetClipboardData(win32.CF_DIB, win32.HANDLE(hMem))
 	if err != nil {
 		win32.GlobalFree(hMem)
-		return apperr.Wrap(apperr.Platform, "write to clipboard", err)
+		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
 	}
 
 	return nil

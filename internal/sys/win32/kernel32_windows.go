@@ -20,7 +20,7 @@ var (
 func GetModuleHandleW(lpModuleName *uint16) (HINSTANCE, error) {
 	r, _, err := funcGetModuleHandleW.Call(uintptr(unsafe.Pointer(lpModuleName)))
 	if r == 0 {
-		return 0, apperr.Wrap(apperr.Platform, "GetModuleHandleW", err)
+		return 0, apperr.Wrap(apperr.Platform, "win32.GetModuleHandleW", err)
 	}
 	return HINSTANCE(r), nil
 }

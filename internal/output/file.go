@@ -27,7 +27,7 @@ func parseFileFormat(ext string) (FileFormat, error) {
 	case PNG:
 		return PNG, nil
 	default:
-		return "", apperr.Newf(apperr.Usage, "parse file format", "unsupported file extension: %s", ext)
+		return "", apperr.Newf(apperr.Usage, "output.parseFileFormat", "unsupported file extension: %s", ext)
 	}
 }
 
@@ -43,7 +43,7 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 
 	f, err := os.Create(path)
 	if err != nil {
-		return apperr.Wrap(apperr.IO, "file write", err)
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
 	defer func() {
 		closeErr := f.Close()
@@ -64,12 +64,12 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 	switch fo.FileFormat {
 	case PNG:
 		if err := imaging.EncodePNG(bw, img.Image); err != nil {
-			return apperr.Wrap(apperr.IO, "file write", err)
+			return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 		}
 	}
 
 	if err = bw.Flush(); err != nil {
-		return apperr.Wrap(apperr.IO, "file write", err)
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
 
 	success = true
@@ -85,7 +85,7 @@ func NewFileOutput(filePath string) (FileOutput, error) {
 	info, err := os.Stat(cleanPath)
 	exists := err == nil
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return FileOutput{}, apperr.Wrap(apperr.IO, "file output", err)
+		return FileOutput{}, apperr.Wrap(apperr.IO, "output.NewFileOutput", err)
 	}
 
 	fileName := filepath.Base(cleanPath)
@@ -97,16 +97,16 @@ func NewFileOutput(filePath string) (FileOutput, error) {
 
 	_, err = os.Stat(dir)
 	if errors.Is(err, os.ErrNotExist) {
-		return FileOutput{}, apperr.Newf(apperr.IO, "the directory %s does not exist", dir)
+		return FileOutput{}, apperr.Newf(apperr.NotFound, "output.NewFileOutput", "the directory %s does not exist", dir)
 	}
 	if err != nil {
-		return FileOutput{}, apperr.Wrap(apperr.IO, "file output", err)
+		return FileOutput{}, apperr.Wrap(apperr.IO, "output.NewFileOutput", err)
 	}
 
 	ext := filepath.Ext(fileName)
 	fileFormat, err := parseFileFormat(ext)
 	if err != nil {
-		return FileOutput{}, apperr.Wrap(apperr.IO, "file output", err)
+		return FileOutput{}, apperr.Wrap(apperr.IO, "output.NewFileOutput", err)
 	}
 
 	return FileOutput{

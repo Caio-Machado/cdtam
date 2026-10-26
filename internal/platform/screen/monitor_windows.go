@@ -63,7 +63,7 @@ func ListMonitors() ([]Monitor, error) {
 	err := win32.EnumDisplayMonitors(0, 0, enumMonitorsCB, uintptr(unsafe.Pointer(st)))
 	runtime.KeepAlive(st)
 	if err != nil {
-		return []Monitor{}, apperr.Wrap(apperr.Platform, "list monitors", err)
+		return []Monitor{}, apperr.Wrap(apperr.Platform, "screen.ListMonitors", err)
 	}
 
 	return st.monitors, nil

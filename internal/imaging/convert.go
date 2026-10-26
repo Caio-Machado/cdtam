@@ -8,7 +8,7 @@ import (
 
 func BGRAToNRGBA(width, height int, pixels []byte) (image.Image, error) {
 	if width == 0 || height == 0 {
-		return nil, apperr.New(apperr.IO, "bgra to nrgba", "invalid dimensions")
+		return nil, apperr.New(apperr.IO, "imaging.BGRAToNRGBA", "invalid dimensions")
 	}
 
 	img := image.NewNRGBA(image.Rect(0, 0, width, height))
@@ -30,7 +30,7 @@ func BGRAToNRGBA(width, height int, pixels []byte) (image.Image, error) {
 func NRGBAToBGRA(img image.Image) ([]byte, error) {
 	nrgba, ok := img.(*image.NRGBA)
 	if !ok {
-		return nil, apperr.New(apperr.IO, "bgra to nrgba", "image is not nrgba")
+		return nil, apperr.New(apperr.IO, "imaging.NRGBAToBGRA", "image is not nrgba")
 	}
 	imgSize := len(nrgba.Pix)
 	slice := make([]byte, imgSize)

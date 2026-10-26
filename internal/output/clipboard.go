@@ -13,11 +13,11 @@ func (c ClipboardOutput) Write(s capture.Screenshot) error {
 	b := s.Image.Bounds()
 	bgra, err := imaging.NRGBAToBGRA(s.Image)
 	if err != nil {
-		return apperr.Wrap(apperr.IO, "clipboard write", err)
+		return apperr.Wrap(apperr.IO, "output.ClipboardOutput.Write", err)
 	}
 
 	if err := clipboard.WriteToClipboard(b.Dx(), b.Dy(), bgra); err != nil {
-		return apperr.Wrap(apperr.IO, "clipoard write", err)
+		return apperr.Wrap(apperr.IO, "output.ClipboardOutput.Write", err)
 	}
 
 	return nil
