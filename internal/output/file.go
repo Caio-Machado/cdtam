@@ -54,7 +54,7 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 		}
 
 		if closeErr != nil && err == nil {
-			err = closeErr
+			err = apperr.Wrap(apperr.IO, "output.FileOutput.Write", closeErr)
 			os.Remove(path)
 		}
 	}()
