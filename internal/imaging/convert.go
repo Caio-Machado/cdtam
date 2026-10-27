@@ -11,6 +11,11 @@ func BGRAToNRGBA(width, height int, pixels []byte) (image.Image, error) {
 		return nil, apperr.New(apperr.IO, "imaging.BGRAToNRGBA", "invalid dimensions")
 	}
 
+	got, want := len(pixels), width*height*4
+	if got != want {
+		return nil, apperr.Newf(apperr.IO, "imaging.BGRAToNRGBA", "pixel buffer size mismatch: got %d bytes, want %d (%dx%dx4)", got, want, width, height)
+	}
+
 	img := image.NewNRGBA(image.Rect(0, 0, width, height))
 
 	for i := 0; i+3 < len(pixels); i += 4 {
