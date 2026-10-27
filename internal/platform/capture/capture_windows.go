@@ -16,12 +16,12 @@ import (
 func CaptureVirtualScreen() (image.Image, error) {
 	vs, err := getVirtualScreen()
 	if err != nil {
-		return &image.NRGBA{}, apperr.Wrap(apperr.Platform, "capture.CaptureVirtualScreen", err)
+		return nil, apperr.Wrap(apperr.Platform, "capture.CaptureVirtualScreen", err)
 	}
 
 	img, err := captureBounds(vs.Bounds())
 	if err != nil {
-		return &image.NRGBA{}, apperr.Wrap(apperr.Platform, "capture.CaptureVirtualScreen", err)
+		return nil, apperr.Wrap(apperr.Platform, "capture.CaptureVirtualScreen", err)
 	}
 
 	return img, nil
@@ -35,7 +35,7 @@ func CaptureMonitor(arg string) (image.Image, error) {
 
 	img, err := captureBounds(target.Bounds)
 	if err != nil {
-		return &image.NRGBA{}, apperr.Wrap(apperr.Platform, "capture.CaptureMonitor", err)
+		return nil, apperr.Wrap(apperr.Platform, "capture.CaptureMonitor", err)
 	}
 
 	return img, nil

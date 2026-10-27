@@ -21,7 +21,6 @@ type Monitor struct {
 
 type enumState struct {
 	monitors []Monitor
-	err      error
 }
 
 var enumMonitorsCB = windows.NewCallback(enumMonitorsProc)
@@ -33,9 +32,6 @@ func enumMonitorsProc(hMonitor uintptr, _ uintptr, _ uintptr, dwData uintptr) ui
 	var info win32.MonitorInfoEx
 	info.CbSize = uint32(unsafe.Sizeof(win32.MonitorInfoEx{}))
 	if err := win32.GetMonitorInfoW(handle, &info); err != nil {
-		if st.err == nil {
-			st.err = err
-		}
 		return 1
 	}
 
@@ -63,7 +59,7 @@ func ListMonitors() ([]Monitor, error) {
 	err := win32.EnumDisplayMonitors(0, 0, enumMonitorsCB, uintptr(unsafe.Pointer(st)))
 	runtime.KeepAlive(st)
 	if err != nil {
-		return []Monitor{}, apperr.Wrap(apperr.Platform, "screen.ListMonitors", err)
+		return nil, apperr.Wrap(apperr.Platform, "screen.ListMonitors", err)
 	}
 
 	return st.monitors, nil
