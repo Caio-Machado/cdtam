@@ -3,6 +3,7 @@ package screen
 import (
 	"image"
 	"runtime"
+	"strings"
 	"unsafe"
 
 	"github.com/caio-machado/cdtam/internal/apperr"
@@ -10,17 +11,9 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-type Monitor struct {
-	Index      int
-	DeviceName string
-	Bounds     image.Rectangle
-	WorkArea   image.Rectangle
-
-	handle win32.HMONITOR
-}
-
 type enumState struct {
-	monitors []Monitor
+	index    int
+	monitors Monitors
 }
 
 var enumMonitorsCB = windows.NewCallback(enumMonitorsProc)
@@ -36,8 +29,10 @@ func enumMonitorsProc(hMonitor uintptr, _ uintptr, _ uintptr, dwData uintptr) ui
 	}
 
 	var monitor Monitor
-	monitor.handle = handle
-	monitor.DeviceName = windows.UTF16ToString(info.SzDevice[:])
+	deviceName := windows.UTF16ToString(info.SzDevice[:])
+	monitor.Index = st.index
+	monitor.DeviceName = strings.TrimPrefix(deviceName, `\\.\`)
+	monitor.Primary = info.DwFlags&win32.MONITORINFOF_PRIMARY != 0
 	monitor.Bounds = image.Rect(
 		int(info.RcMonitor.Left),
 		int(info.RcMonitor.Top),
@@ -50,11 +45,12 @@ func enumMonitorsProc(hMonitor uintptr, _ uintptr, _ uintptr, dwData uintptr) ui
 		int(info.RcWork.Right),
 		int(info.RcWork.Bottom),
 	)
+	st.index++
 	st.monitors = append(st.monitors, monitor)
 	return 1
 }
 
-func ListMonitors() ([]Monitor, error) {
+func ListMonitors() (Monitors, error) {
 	st := &enumState{}
 	err := win32.EnumDisplayMonitors(0, 0, enumMonitorsCB, uintptr(unsafe.Pointer(st)))
 	runtime.KeepAlive(st)

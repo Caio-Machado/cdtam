@@ -14,6 +14,8 @@ const (
 	HWND_MESSAGE       = ^uintptr(2)
 	GMEM_MOVEABLE      = 0x0002
 	CF_DIB             = 8
+
+	MONITORINFOF_PRIMARY = 0x00000001
 )
 
 // DPI_AWARENESS_CONTEXT values are pseudo-handles (negative, cast to uintptr).
