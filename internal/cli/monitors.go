@@ -1,8 +1,7 @@
 package cli
 
 import (
-	"fmt"
-
+	"github.com/caio-machado/cdtam/internal/platform/screen"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +14,12 @@ func NewListCmd() *cobra.Command {
 		Example: "  cdtam list",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			fmt.Fprintln(cmd.OutOrStdout(), "list all detected monitors")
+			monitors, err := screen.ListMonitors()
+			if err != nil {
+				return err
+			}
+			monitors.Display(cmd.OutOrStdout())
+
 			return nil
 		},
 	}
