@@ -31,6 +31,7 @@ func NewCaptureCmd() *cobra.Command {
 	captureCmd.PersistentFlags().BoolVarP(&opts.Clipboard, "clipboard", "c", false, "also copy the capture to the clipboard")
 
 	captureCmd.AddCommand(NewCaptureScreenCmd(opts))
+	captureCmd.AddCommand(NewCaptureMonitorCmd(opts))
 
 	return captureCmd
 }
