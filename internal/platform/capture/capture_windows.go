@@ -3,7 +3,6 @@ package capture
 import (
 	"image"
 	"runtime"
-	"strconv"
 	"strings"
 	"unsafe"
 
@@ -53,8 +52,8 @@ func getVirtualScreen() (image.Rectangle, error) {
 	return image.Rect(
 		int(x),
 		int(y),
-		int(width),
-		int(height),
+		int(x)+int(width),
+		int(y)+int(height),
 	), nil
 }
 
@@ -69,28 +68,23 @@ func resolveMonitor(arg string) (screen.Monitor, error) {
 
 	arg = strings.TrimSpace(arg)
 	if strings.EqualFold(arg, "primary") {
-		return monitors[0], nil
-	}
-
-	if index, err := strconv.Atoi(arg); err == nil {
-		if index < 0 || index >= len(monitors) {
-			return screen.Monitor{}, apperr.Newf(apperr.NotFound, "capture.resolveMonitor", "monitor index %d out of range [0..%d]", index, len(monitors)-1)
+		p, err := monitors.Primary()
+		if err != nil {
+			return screen.Monitor{}, apperr.Wrap(apperr.NotFound, "capture.resolveMonitor", err)
 		}
-		return monitors[index], nil
+		return p, nil
 	}
 
-	for _, m := range monitors {
-		if strings.EqualFold(m.DeviceName, arg) ||
-			strings.EqualFold(strings.TrimPrefix(m.DeviceName, `\\.\`), arg) {
-			return m, nil
-		}
+	m, err := monitors.Get(arg)
+	if err != nil {
+		return screen.Monitor{}, apperr.Wrap(apperr.NotFound, "capture.resolveMonitor", err)
 	}
 
-	return screen.Monitor{}, apperr.Newf(apperr.NotFound, "capture.resolveMonitor", "monitor %q not found", arg)
+	return m, nil
 }
 
 func captureBounds(bounds image.Rectangle) (image.Image, error) {
-	width, height := bounds.Max.X, bounds.Max.Y
+	width, height := bounds.Dx(), bounds.Dy()
 	if width <= 0 || height <= 0 {
 		return nil, apperr.Newf(apperr.Platform, "capture.captureBounds", "invalid bounds %v", bounds)
 	}
