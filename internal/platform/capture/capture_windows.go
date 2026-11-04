@@ -111,6 +111,7 @@ func captureBounds(bounds image.Rectangle) (image.Image, error) {
 	if err != nil {
 		return nil, apperr.Wrap(apperr.Platform, "capture.captureBounds", err)
 	}
+	defer func() { _, _ = win32.SelectObject(memDC, old) }()
 
 	if err := win32.BitBlt(
 		memDC,
