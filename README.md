@@ -8,3 +8,4 @@ cdtam is a simple and straightforward command-line screenshot tool capable of ca
 - [X] ~~Capture a specific monitor~~
 - [X] ~~Save the image as a PNG~~
 - [X] ~~Copy the image to the clipboard~~
+- [X] ~~Add DPI awareness~~
