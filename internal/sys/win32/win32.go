@@ -12,6 +12,7 @@ const (
 	SM_CYVIRTUALSCREEN = 79
 	ROP                = 0x00CC0020
 	HWND_MESSAGE       = ^uintptr(2)
+	HGDI_ERROR         = ^uintptr(0)
 	GMEM_MOVEABLE      = 0x0002
 	CF_DIB             = 8
 

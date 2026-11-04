@@ -45,7 +45,7 @@ func CreateCompatibleBitmap(hdc HDC, cx, cy int32) (HBITMAP, error) {
 
 func SelectObject(hdc HDC, h HGDIOBJ) (HGDIOBJ, error) {
 	r, _, err := funcSelectObject.Call(uintptr(hdc), uintptr(h))
-	if r == 0 {
+	if r == 0 || r == HGDI_ERROR {
 		return 0, apperr.Wrap(apperr.Platform, "win32.SelectObject", err)
 	}
 	return HGDIOBJ(r), nil
