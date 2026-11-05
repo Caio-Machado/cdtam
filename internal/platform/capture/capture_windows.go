@@ -127,10 +127,6 @@ func captureBounds(bounds image.Rectangle) (image.Image, error) {
 		return nil, apperr.Wrap(apperr.Platform, "capture.captureBounds", err)
 	}
 
-	if _, err := win32.SelectObject(memDC, old); err != nil {
-		return nil, apperr.Wrap(apperr.Platform, "capture.captureBounds", err)
-	}
-
 	pixels := make([]byte, width*height*4)
 	bmi := win32.NewBitmapInfoHeader(width, height)
 
