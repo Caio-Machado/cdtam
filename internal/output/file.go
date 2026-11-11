@@ -38,7 +38,7 @@ type FileOutput struct {
 }
 
 func (fo FileOutput) Write(img capture.Screenshot) (err error) {
-	var success bool
+	var success, closed bool
 	path := fo.FullPath()
 
 	tmpName := fmt.Sprintf(".cdtam-*.%s", fo.FileFormat)
@@ -47,17 +47,15 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
 	defer func() {
-		closeErr := tmp.Close()
-
 		if success {
-			os.Remove(tmpName)
 			return
 		}
 
-		if closeErr != nil && err == nil {
-			err = apperr.Wrap(apperr.IO, "output.FileOutput.Write", closeErr)
-			os.Remove(path)
+		if !closed {
+			tmp.Close()
 		}
+
+		os.Remove(tmpName)
 	}()
 
 	bw := bufio.NewWriter(tmp)
@@ -72,6 +70,11 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 	if err = bw.Flush(); err != nil {
 		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
+
+	if err = tmp.Close(); err != nil {
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
+	}
+	closed = true
 
 	if err := os.Rename(tmp.Name(), path); err != nil {
 		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
