@@ -41,8 +41,8 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 	var success, closed bool
 	path := fo.FullPath()
 
-	tmpName := fmt.Sprintf(".cdtam-*.%s", fo.FileFormat)
-	tmp, err := os.CreateTemp(fo.Dir, tmpName)
+	pattern := fmt.Sprintf(".cdtam-*.%s", fo.FileFormat)
+	tmp, err := os.CreateTemp(fo.Dir, pattern)
 	if err != nil {
 		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
@@ -55,8 +55,16 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 			tmp.Close()
 		}
 
-		os.Remove(tmpName)
+		os.Remove(tmp.Name())
 	}()
+
+	mode := os.FileMode(0o644)
+	if info, statErr := os.Stat(path); statErr == nil {
+		mode = info.Mode().Perm()
+	}
+	if err := tmp.Chmod(mode); err != nil {
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
+	}
 
 	bw := bufio.NewWriter(tmp)
 
