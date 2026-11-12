@@ -13,15 +13,6 @@ func NewCaptureCmd() *cobra.Command {
 		Use:   "capture",
 		Short: "Capture the screen or a specific monitor",
 		Args:  cobra.NoArgs,
-		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
-			if cmd.Flags().Changed("output") && opts.OutDir == "" {
-				return apperr.New(apperr.Usage, "cli.capture.Validate", "--output requires a non-empty value")
-			}
-			if opts.OutDir == "" && !opts.Clipboard {
-				return apperr.New(apperr.Usage, "cli.capture.Validate", "at least one of the flags --output or --clipboard must be used")
-			}
-			return nil
-		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return apperr.New(apperr.Usage, "cli.capture.Run", "capture requires a subcommand (available: screen, monitor)")
 		},
@@ -34,4 +25,14 @@ func NewCaptureCmd() *cobra.Command {
 	captureCmd.AddCommand(NewCaptureMonitorCmd(opts))
 
 	return captureCmd
+}
+
+func validateOutputFlags(cmd *cobra.Command, opts *output.OutputOpts) error {
+	if cmd.Flags().Changed("output") && opts.OutDir == "" {
+		return apperr.New(apperr.Usage, "cli.capture.Validate", "--output requires a non-empty value")
+	}
+	if opts.OutDir == "" && !opts.Clipboard {
+		return apperr.New(apperr.Usage, "cli.capture.Validate", "at least one of the flags --output or --clipboard must be used")
+	}
+	return nil
 }

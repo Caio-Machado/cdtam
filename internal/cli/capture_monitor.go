@@ -11,6 +11,9 @@ func NewCaptureMonitorCmd(outOpts *output.OutputOpts) *cobra.Command {
 		Use:   "monitor",
 		Short: "capture specific monitor",
 		Args:  cobra.ExactArgs(1),
+		PreRunE: func(cmd *cobra.Command, args []string) error {
+			return validateOutputFlags(cmd, outOpts)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			outputs, err := outOpts.Resolve()
 			if err != nil {
