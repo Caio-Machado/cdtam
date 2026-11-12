@@ -38,28 +38,35 @@ type FileOutput struct {
 }
 
 func (fo FileOutput) Write(img capture.Screenshot) (err error) {
-	var success bool
+	var success, closed bool
 	path := fo.FullPath()
 
-	f, err := os.Create(path)
+	pattern := fmt.Sprintf(".cdtam-*.%s", fo.FileFormat)
+	tmp, err := os.CreateTemp(fo.Dir, pattern)
 	if err != nil {
 		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
 	defer func() {
-		closeErr := f.Close()
-
-		if !success {
-			os.Remove(path)
+		if success {
 			return
 		}
 
-		if closeErr != nil && err == nil {
-			err = apperr.Wrap(apperr.IO, "output.FileOutput.Write", closeErr)
-			os.Remove(path)
+		if !closed {
+			tmp.Close()
 		}
+
+		os.Remove(tmp.Name())
 	}()
 
-	bw := bufio.NewWriter(f)
+	mode := os.FileMode(0o644)
+	if info, statErr := os.Stat(path); statErr == nil {
+		mode = info.Mode().Perm()
+	}
+	if err := tmp.Chmod(mode); err != nil {
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
+	}
+
+	bw := bufio.NewWriter(tmp)
 
 	switch fo.FileFormat {
 	case PNG:
@@ -72,6 +79,14 @@ func (fo FileOutput) Write(img capture.Screenshot) (err error) {
 		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
 	}
 
+	if err = tmp.Close(); err != nil {
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
+	}
+	closed = true
+
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return apperr.Wrap(apperr.IO, "output.FileOutput.Write", err)
+	}
 	success = true
 	return nil
 }
