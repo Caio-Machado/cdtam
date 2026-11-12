@@ -111,7 +111,12 @@ func captureBounds(bounds image.Rectangle) (image.Image, error) {
 	if err != nil {
 		return nil, apperr.Wrap(apperr.Platform, "capture.captureBounds", err)
 	}
-	defer func() { _, _ = win32.SelectObject(memDC, old) }()
+	restored := false
+	defer func() {
+		if !restored {
+			_, _ = win32.SelectObject(memDC, old)
+		}
+	}()
 
 	if err := win32.BitBlt(
 		memDC,
@@ -126,6 +131,11 @@ func captureBounds(bounds image.Rectangle) (image.Image, error) {
 	); err != nil {
 		return nil, apperr.Wrap(apperr.Platform, "capture.captureBounds", err)
 	}
+
+	if _, err := win32.SelectObject(memDC, old); err != nil {
+		return nil, apperr.Wrap(apperr.Platform, "capture.captureBounds", err)
+	}
+	restored = true
 
 	pixels := make([]byte, width*height*4)
 	bmi := win32.NewBitmapInfoHeader(width, height)
