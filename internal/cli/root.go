@@ -15,7 +15,7 @@ func NewRootCmd() *cobra.Command {
 		Use:   "cdtam",
 		Short: "CLI screenshot tool — capture screens and monitors",
 		Long: `cdtam is a simple command-line screenshot tool capable of
-	capturing the entire screen or a specific monitor and saving
+	capturing the virtual screen or a specific monitor and saving
 	the image locally or copying it to the clipboard.`,
 		Version:       version,
 		SilenceUsage:  true,

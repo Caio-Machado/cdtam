@@ -23,11 +23,11 @@ func NewCaptureCmd() *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return apperr.New(apperr.Usage, "cli.capture.Run", "capture requires a subcommand (available: screen)")
+			return apperr.New(apperr.Usage, "cli.capture.Run", "capture requires a subcommand (available: screen, monitor)")
 		},
 	}
 
-	captureCmd.PersistentFlags().StringVarP(&opts.OutDir, "output", "o", "", "output file or directory (default: ./screenshot-<timestamp>.png)")
+	captureCmd.PersistentFlags().StringVarP(&opts.OutDir, "output", "o", "", "output file or directory (required unless --clipboard is used)")
 	captureCmd.PersistentFlags().BoolVarP(&opts.Clipboard, "clipboard", "c", false, "also copy the capture to the clipboard")
 
 	captureCmd.AddCommand(NewCaptureScreenCmd(opts))

@@ -9,7 +9,7 @@ import (
 func NewCaptureScreenCmd(outOpts *output.OutputOpts) *cobra.Command {
 	captureScreenCmd := &cobra.Command{
 		Use:   "screen",
-		Short: "capture the primary screen",
+		Short: "capture the virtual screen",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			outputs, err := outOpts.Resolve()
