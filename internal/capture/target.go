@@ -36,7 +36,7 @@ type Monitor struct {
 func (m *Monitor) Capture() (Screenshot, error) {
 	capture, err := pltcapture.CaptureMonitor(m.Identifier)
 	if err != nil {
-		return Screenshot{}, apperr.Wrap(apperr.Platform, "capture.Monitor.Capture", err)
+		return Screenshot{}, err
 	}
 
 	screenshot := NewScreenshot(capture)

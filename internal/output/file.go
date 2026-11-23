@@ -95,6 +95,10 @@ func (fo FileOutput) FullPath() string {
 	return filepath.Join(fo.Dir, fo.FileName)
 }
 
+func (fo FileOutput) Describe() string {
+	return fmt.Sprintf("file %q", fo.FullPath())
+}
+
 func NewFileOutput(filePath string) (FileOutput, error) {
 	cleanPath := filepath.Clean(filePath)
 	info, err := os.Stat(cleanPath)
@@ -121,7 +125,7 @@ func NewFileOutput(filePath string) (FileOutput, error) {
 	ext := filepath.Ext(fileName)
 	fileFormat, err := parseFileFormat(ext)
 	if err != nil {
-		return FileOutput{}, apperr.Wrap(apperr.IO, "output.NewFileOutput", err)
+		return FileOutput{}, apperr.WrapAs(apperr.Usage, "output.NewFileOutput", err)
 	}
 
 	return FileOutput{

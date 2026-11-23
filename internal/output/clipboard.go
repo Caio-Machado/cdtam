@@ -9,6 +9,10 @@ import (
 
 type ClipboardOutput struct{}
 
+func (c ClipboardOutput) Describe() string {
+	return "clipboard"
+}
+
 func (c ClipboardOutput) Write(s capture.Screenshot) error {
 	b := s.Image.Bounds()
 	bgra, err := imaging.NRGBAToBGRA(s.Image)
@@ -17,7 +21,7 @@ func (c ClipboardOutput) Write(s capture.Screenshot) error {
 	}
 
 	if err := clipboard.WriteToClipboard(b.Dx(), b.Dy(), bgra); err != nil {
-		return apperr.Wrap(apperr.IO, "output.ClipboardOutput.Write", err)
+		return err
 	}
 
 	return nil

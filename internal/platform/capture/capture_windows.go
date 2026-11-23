@@ -29,7 +29,7 @@ func CaptureVirtualScreen() (image.Image, error) {
 func CaptureMonitor(arg string) (image.Image, error) {
 	target, err := resolveMonitor(arg)
 	if err != nil {
-		return nil, apperr.Wrap(apperr.Platform, "capture.CaptureMonitor", err)
+		return nil, err
 	}
 
 	img, err := captureBounds(target.Bounds)

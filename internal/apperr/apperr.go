@@ -82,6 +82,13 @@ func Wrap(kind Kind, op string, err error) *Error {
 	return &Error{Kind: kind, Op: op, Err: err}
 }
 
+func WrapAs(kind Kind, op string, err error) *Error {
+	if err == nil {
+		return nil
+	}
+	return &Error{Kind: kind, Op: op, Err: err}
+}
+
 func KindOf(err error) Kind {
 	var e *Error
 	if errors.As(err, &e) {
