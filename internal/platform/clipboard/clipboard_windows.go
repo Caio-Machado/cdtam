@@ -2,11 +2,17 @@ package clipboard
 
 import (
 	"runtime"
+	"time"
 	"unsafe"
 
 	"github.com/caio-machado/cdtam/internal/apperr"
 	"github.com/caio-machado/cdtam/internal/sys/win32"
 	"golang.org/x/sys/windows"
+)
+
+const (
+	openClipboardAttempts = 10
+	openClipboardDelay    = 10 * time.Millisecond
 )
 
 func WriteToClipboard(width, height int, bgra []byte) error {
@@ -29,8 +35,7 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	}
 	defer win32.DestroyWindow(wndHandle)
 
-	err = win32.OpenClipboard(wndHandle)
-	if err != nil {
+	if err := openClipboard(wndHandle); err != nil {
 		return apperr.Wrap(apperr.Busy, "clipboard.WriteToClipboard", err)
 	}
 	defer win32.CloseClipboard()
@@ -69,4 +74,21 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	}
 
 	return nil
+}
+
+func openClipboard(hwnd win32.HWND) error {
+	var err error
+	for attempt := range openClipboardAttempts {
+		err = win32.OpenClipboard(hwnd)
+		if err == nil {
+			return nil
+		}
+		if apperr.KindOf(err) != apperr.Busy {
+			return err
+		}
+		if attempt < openClipboardAttempts-1 {
+			time.Sleep(openClipboardDelay)
+		}
+	}
+	return err
 }
