@@ -40,11 +40,6 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	}
 	defer win32.CloseClipboard()
 
-	err = win32.EmptyClipboard()
-	if err != nil {
-		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
-	}
-
 	infoHeader := win32.NewBitmapInfoHeader(width, height)
 
 	headerSize := int(unsafe.Sizeof(infoHeader))
@@ -67,6 +62,12 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	copy(destSlice, bgra)
 
 	win32.GlobalUnlock(hMem)
+
+	err = win32.EmptyClipboard()
+	if err != nil {
+		return apperr.Wrap(apperr.Platform, "clipboard.WriteToClipboard", err)
+	}
+
 	_, err = win32.SetClipboardData(win32.CF_DIB, win32.HANDLE(hMem))
 	if err != nil {
 		win32.GlobalFree(hMem)
