@@ -40,7 +40,7 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	}
 	defer win32.CloseClipboard()
 
-	infoHeader := win32.NewBitmapInfoHeader(width, height)
+	infoHeader := win32.NewBitmapInfoHeaderBottomUp(width, height)
 
 	headerSize := int(unsafe.Sizeof(infoHeader))
 	memSize := len(bgra) + headerSize
@@ -59,7 +59,12 @@ func WriteToClipboard(width, height int, bgra []byte) error {
 	base := unsafe.Pointer(ptr)
 	*(*win32.BitmapInfoHeader)(base) = infoHeader
 	destSlice := unsafe.Slice((*byte)(unsafe.Add(base, headerSize)), len(bgra))
-	copy(destSlice, bgra)
+	stride := width * 4
+	for y := range height {
+		src := bgra[(height-1-y)*stride : (height-y)*stride]
+		dst := destSlice[y*stride : (y+1)*stride]
+		copy(dst, src)
+	}
 
 	win32.GlobalUnlock(hMem)
 

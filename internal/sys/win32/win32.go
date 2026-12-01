@@ -85,3 +85,9 @@ func NewBitmapInfoHeader(biWidth, biHeight int) BitmapInfoHeader {
 		BiSizeImage:   uint32(biWidth * biHeight * 4),
 	}
 }
+
+func NewBitmapInfoHeaderBottomUp(biWidth, biHeight int) BitmapInfoHeader {
+	header := NewBitmapInfoHeader(biWidth, biHeight)
+	header.BiHeight = int32(biHeight)
+	return header
+}
