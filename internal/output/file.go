@@ -23,11 +23,17 @@ const (
 func parseFileFormat(ext string) (FileFormat, error) {
 	ext = strings.ToLower(strings.TrimPrefix(ext, "."))
 
+	if ext == "" {
+		return "", apperr.New(apperr.Usage, "output.parseFileFormat",
+			"output path must end with .png, or point to an existing directory")
+	}
+
 	switch FileFormat(ext) {
 	case PNG:
 		return PNG, nil
 	default:
-		return "", apperr.Newf(apperr.Usage, "output.parseFileFormat", "unsupported file extension: %s", ext)
+		return "", apperr.Newf(apperr.Usage, "output.parseFileFormat",
+			"unsupported file extension %q (supported: .png)", "."+ext)
 	}
 }
 

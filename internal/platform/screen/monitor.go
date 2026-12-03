@@ -50,7 +50,8 @@ func (m *Monitors) Get(arg string) (Monitor, error) {
 			return mon, nil
 		}
 	}
-	return Monitor{}, apperr.Newf(apperr.NotFound, "screen.Monitors.Get", "monitor %q not found", arg)
+	return Monitor{}, apperr.Newf(apperr.NotFound, "screen.Monitors.Get",
+		"monitor %q not found; run \"cdtam monitors\" to list available monitors", arg)
 }
 
 func (m *Monitors) Display(w io.Writer) error {
