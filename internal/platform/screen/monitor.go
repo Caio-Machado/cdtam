@@ -53,9 +53,8 @@ func (m *Monitors) Get(arg string) (Monitor, error) {
 	return Monitor{}, apperr.Newf(apperr.NotFound, "screen.Monitors.Get", "monitor %q not found", arg)
 }
 
-func (m *Monitors) Display(w io.Writer) {
+func (m *Monitors) Display(w io.Writer) error {
 	tabw := tabwriter.NewWriter(w, 0, 0, 5, ' ', 0)
-	defer tabw.Flush()
 
 	fmt.Fprintln(tabw, "INDEX\tDEVICE\tPRIMARY\tPOSITION\tBOUNDS\tWORK AREA")
 	for _, mon := range *m {
@@ -66,6 +65,8 @@ func (m *Monitors) Display(w io.Writer) {
 		if mon.Primary {
 			p = "*"
 		}
-		fmt.Fprintf(tabw, "%d\t%s\t%s\t%s\t%s\t%s\t\n", mon.Index, mon.DeviceName, p, pos, bou, wor)
+		fmt.Fprintf(tabw, "%d\t%s\t%s\t%s\t%s\t%s\n", mon.Index, mon.DeviceName, p, pos, bou, wor)
 	}
+
+	return tabw.Flush()
 }

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"github.com/caio-machado/cdtam/internal/apperr"
 	"github.com/caio-machado/cdtam/internal/platform/screen"
 	"github.com/spf13/cobra"
 )
@@ -18,7 +19,9 @@ func NewListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			monitors.Display(cmd.OutOrStdout())
+			if err := monitors.Display(cmd.OutOrStdout()); err != nil {
+				return apperr.Wrap(apperr.IO, "cli.monitors.Display", err)
+			}
 
 			return nil
 		},
