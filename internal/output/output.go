@@ -26,10 +26,3 @@ func (o OutputOpts) Resolve() ([]capture.Output, error) {
 
 	return out, nil
 }
-
-func NewOutputOpts(filePath string, clipboard bool) OutputOpts {
-	return OutputOpts{
-		OutDir:    filePath,
-		Clipboard: clipboard,
-	}
-}
